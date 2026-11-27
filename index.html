@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Pantallas — Almacén</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+</head>
+<body>
+<div class="wrap">
+  <h2 class="sr-only">Sistema de control de pantallas de celulares: buscar stock disponible, marcar pantallas en proceso de venta, confirmar ventas y ver historial.</h2>
+
+  <header class="top">
+    <div>
+      <p class="brand-eyebrow">Almacén · Repuestos</p>
+      <h1>Control de pantallas</h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stat-disp">0</div><div class="l">Disponibles</div></div>
+      <div class="stat"><div class="n" id="stat-proceso">0</div><div class="l">En proceso</div></div>
+      <div class="stat"><div class="n" id="stat-vend">0</div><div class="l">Vendidas</div></div>
+      <button class="btn refresh-btn" id="btn-refresh" title="Actualizar datos"><i class="ti ti-refresh"></i></button>
+      <button class="btn admin-btn" id="btn-admin" title="Administrador"><i class="ti ti-lock"></i></button>
+    </div>
+  </header>
+  <div class="conn-status" id="conn-status">Cargando...</div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="stock">Stock</button>
+    <button class="tab-btn" data-tab="proceso">En proceso</button>
+    <button class="tab-btn" data-tab="historial">Historial</button>
+    <button class="tab-btn admin-tab-btn hidden" data-tab="admin" id="tab-admin-btn">Admin</button>
+  </nav>
+
+  <section class="panel active" id="panel-stock">
+    <div class="search-row">
+      <input type="text" id="search" placeholder="Buscar por modelo, marca, tipo o sector...">
+    </div>
+    <div class="chips" id="brand-chips"></div>
+    <div class="count-line" id="count-line"></div>
+    <div id="stock-groups"></div>
+  </section>
+
+  <section class="panel" id="panel-proceso">
+    <div class="count-line" id="proceso-count-line"></div>
+    <div id="proceso-grid" class="grid"></div>
+  </section>
+
+  <section class="panel" id="panel-historial">
+    <div class="search-row">
+      <select id="hist-filter">
+        <option value="todos">Todos los movimientos</option>
+        <option value="entrada">Solo llegadas</option>
+        <option value="venta">Solo ventas</option>
+        <option value="cancelacion">Solo cancelaciones</option>
+      </select>
+    </div>
+    <div class="hist-list" id="hist-list"></div>
+  </section>
+
+  <section class="panel" id="panel-admin">
+    <div class="admin-section">
+      <p class="form-title">Registrar pantalla nueva</p>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-sector">Sector</label>
+          <select id="f-sector"></select>
+        </div>
+        <div class="field">
+          <label for="f-cantidad">Cantidad</label>
+          <input type="text" id="f-cantidad" placeholder="1" inputmode="numeric">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-marca">Marca</label>
+        <select id="f-marca"></select>
+      </div>
+      <div class="field">
+        <label for="f-modelo">Modelo</label>
+        <input type="text" id="f-modelo" placeholder="Ej. Sam A16 4G">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-tipo">Detalles / tipo</label>
+          <input type="text" id="f-tipo" placeholder="Ej. Incell - Marco, org...">
+        </div>
+        <div class="field">
+          <label for="f-precio">Precio (S/) — opcional</label>
+          <input type="text" id="f-precio" placeholder="45.00" inputmode="decimal">
+        </div>
+      </div>
+      <div class="submit-row">
+        <span class="err" id="llegada-err"></span>
+        <button class="btn primary" id="btn-llegada"><i class="ti ti-plus"></i> Registrar</button>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <p class="form-title">Catálogos</p>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-nueva-marca">Nueva marca</label>
+          <div class="inline-add"><input type="text" id="f-nueva-marca" placeholder="Ej. Infinix"><button class="btn small" id="btn-add-marca"><i class="ti ti-plus"></i></button></div>
+        </div>
+        <div class="field">
+          <label for="f-nuevo-sector">Nuevo sector</label>
+          <div class="inline-add"><input type="text" id="f-nuevo-sector" placeholder="Ej. I1"><button class="btn small" id="btn-add-sector"><i class="ti ti-plus"></i></button></div>
+        </div>
+      </div>
+      <span class="err" id="catalogo-err"></span>
+    </div>
+
+    <div class="admin-section">
+      <div class="admin-section-head">
+        <p class="form-title" style="margin:0">Todas las pantallas</p>
+        <button class="btn small danger" id="btn-logout-admin"><i class="ti ti-logout"></i> Salir de admin</button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="admin-search" placeholder="Buscar por modelo, marca, tipo o sector...">
+      </div>
+      <div class="count-line" id="admin-count-line"></div>
+      <div class="admin-list" id="admin-list"></div>
+    </div>
+
+    <div class="admin-section">
+      <div class="admin-section-head">
+        <p class="form-title" style="margin:0">Reporte de ventas</p>
+        <button class="btn small" id="btn-reporte" title="Ver reporte por mes" onclick="openReporteModal()"><i class="ti ti-report"></i> Reporte</button>
+      </div>
+      <div id="reporte-resultado"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal-overlay hidden" id="login-overlay">
+  <div class="modal-card">
+    <p class="form-title"><i class="ti ti-lock"></i> Acceso administrador</p>
+    <div class="field">
+      <label for="login-user">Usuario</label>
+      <input type="text" id="login-user" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="login-pass">Contraseña</label>
+      <input type="password" id="login-pass" autocomplete="off">
+    </div>
+    <div class="submit-row">
+      <span class="err" id="login-err"></span>
+      <button class="btn" id="login-cancel">Cancelar</button>
+      <button class="btn primary" id="login-submit">Ingresar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="reporte-overlay">
+  <div class="modal-card">
+    <p class="form-title"><i class="ti ti-report"></i> Reporte de ventas</p>
+    <div class="field-row">
+      <div class="field">
+        <label for="reporte-mes">Mes</label>
+        <select id="reporte-mes"></select>
+      </div>
+      <div class="field">
+        <label for="reporte-anio">Año</label>
+        <select id="reporte-anio"></select>
+      </div>
+    </div>
+    <div class="submit-row">
+      <button class="btn" id="reporte-cancel" onclick="closeReporteModal()">Cerrar</button>
+      <button class="btn primary" id="reporte-ver" onclick="verReporte()">Ver reporte</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js?v=5"></script>
+</body>
+</html>
